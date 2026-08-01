@@ -48,7 +48,7 @@ module.exports = class SocksProxy extends Dispatcher
               status = if version is 5 then socks[5].REQUEST_STATUS.SUCCESS else socks[4].REQUEST_STATUS.GRANTED
               callback status
 
-            .on 'end', =>
+            .once 'close', =>
               @free localAddress
 
           @emit 'request', { clientConnection, serverConnection, host, port, localAddress }

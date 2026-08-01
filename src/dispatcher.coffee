@@ -1,7 +1,20 @@
 { EventEmitter } = require 'events'
 
 module.exports = class Dispatcher extends EventEmitter
-  constructor: (@addresses) ->
+  constructor: (addresses) ->
+    super()
+
+    @addresses = for address in (addresses or [])
+      priority = Number address?.priority
+
+      unless typeof address?.address is 'string' and address.address.length > 0 and isFinite(priority) and priority > 0
+        throw new Error 'Dispatch addresses must include a non-empty address and a positive priority'
+
+      { address: address.address, priority }
+
+    if @addresses.length is 0
+      throw new Error 'At least one dispatch address is required'
+
     @connectionsTotal = 0
     @connectionsByAddress = {}
   
@@ -40,6 +53,12 @@ module.exports = class Dispatcher extends EventEmitter
     @connectionsTotal++
 
   free: (address) =>
+    connections = @connectionsByAddress[address] or 0
+    return if connections is 0
+
     @connectionsTotal--
-    delete @connectionsByAddress[address] if --@connectionsByAddress[address] is 0
+    if connections is 1
+      delete @connectionsByAddress[address]
+    else
+      @connectionsByAddress[address] = connections - 1
 

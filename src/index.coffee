@@ -63,8 +63,17 @@ program
     else
       for arg in args
         [address, priority] = arg.split '@'
-        priority = if priority then (parseInt priority) else 1
+        priority = if priority then Number priority else 1
+
+        unless address and isFinite(priority) and priority > 0
+          logger.emit 'error', "Invalid dispatch address: #{arg}"
+          return
+
         addresses.push { address, priority }
+
+    if addresses.length is 0
+      logger.emit 'error', 'No non-internal IPv4 network interfaces found'
+      return
 
     host or= 'localhost'
 

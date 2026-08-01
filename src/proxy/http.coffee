@@ -28,7 +28,7 @@ module.exports = class HttpProxy extends Dispatcher
         .on 'error', (error) ->
           clientResponse.writeHead 502 # Bad gateway
           clientResponse.end()
-        .on 'end', =>
+        .once 'close', =>
           @free localAddress
 
       @emit 'request', { clientRequest, serverRequest, localAddress }
